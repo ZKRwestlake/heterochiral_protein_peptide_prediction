@@ -221,7 +221,7 @@ other D-peptides is largely identical, differing mainly in the hotspot residues 
 and the filtering thresholds, which are target-dependent.
 
 **The step-by-step instructions are in
-`design_protocol_scripts/Design_ptotocol_README.txt`**, which is the reference for running
+`design_protocol_scripts/README.txt`**, which is the reference for running
 the protocol. The summary below is only a map of it.
 
 ### Pipeline
@@ -274,7 +274,7 @@ vendored `pybind11/` supplies the headers they need.
 4. **Run the four steps** exactly as shown in Section 4.
 
 To design binders with the protocol of Section 5, follow
-`design_protocol_scripts/Design_ptotocol_README.txt`.
+`design_protocol_scripts/README.txt`.
 
 For batch processing or using different compute clusters, adapt the `#SBATCH` directives in the scripts accordingly.
 
