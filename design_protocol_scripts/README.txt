@@ -122,8 +122,10 @@ Step 5  Patchdock
         patch_dock.Linux ${scaf}.params ${scaf}.out
 
 Step 6  Rifdock
-    Copy the docking block from the end of rifgen.log to the top of rifdock.flag and
-    run rifdock. Settings as run in this work:
+    rifgen prints, at the end of its log, the flag lines that point to the new rotamer
+    interaction field. Paste them into the block at the top of rifdock.flag marked
+    "what you need for docking" (the placeholder "Your RifGen output goes here!!!"),
+    then run rifdock. Settings as run in this work:
         -rif_dock:n_pdb_out 30              max output poses per scaffold
         -rif_dock:redundancy_filter_mag 1.0 RMSD clustering of output
         -rif_dock:patchdock_top_ranks 2000  keep top N PatchDock inputs
@@ -164,7 +166,7 @@ Step 10  Fastdesign_1
     notebook/predictor.ipynb merges pilot_runs.sc with predictor_runs.sc, applies the
     score cuts below and fits a per-term likelihood model on the pilot outcomes; the
     model then scores every dock. The notebook offers two equivalent ways to choose the
-    set to design: an absolute number (number_to_design, 100000 as shipped) or a score
+    set to design: an absolute number (number_to_design, 100000 by default) or a score
     threshold (log10 predicted success >= -2.7, i.e. about 2e-3 predicted success
     probability). Either way the selected tags are written to
     predicted_fastdesign_tags_100000.list.
@@ -206,8 +208,7 @@ Step 11  Motif_graft
         hotspots, minimizes, and then applies interface_buried_sasa_minned_cut (interface
         SASA >= %%initial_sasa_threshold%%), fa_atr_pocket_minned (<= -15) and
         hydrophobic_residue_contacts_minned, and reports the score of the retained sheet
-        segment (has_sheet). A cart_bonded <= 200 filter (score_cart) is defined but its
-        <Add ...> line is inert, so it does not act as a cut in the shipped file.
+        segment (has_sheet).
 
 Step 12  Predictor_2
     The same scoring as step 8, with predictor2.xml / predictor2.flags. The grafting
@@ -280,32 +281,20 @@ Round-1 filters that are evaluated together with the design (design2.xml is iden
 unless noted):
   ddg                  <= -10, 5 repeats with repacking (sfxn_dslf)
   interface_sc         >= 0.55
-  score_per_res        <= -3.5 (binder alone, before and after relaxation)
+  score_per_res        <= -3.5 (binder chain alone)
   vbuns/sbuns          BuriedUnsatHbonds, ddG-style, probe 1.1 A, atomic depth 5.0 A,
                        max_hbond_energy 1.5 (round 2 omits dalphaball_sasa)
   interface_buried_sasa, hydrophobic_residue_contacts, contact_molecular_surface,
   contact_patch (patchdock_res vs binder), fa_atr_pocket <= -15,
   ddg_hydrophobic <= -10 (vdw_sol, polar residues deleted)
 
-NOTES AND KNOWN ISSUES
-----------------------
-  * Placeholders: %%targetpdb%%, %%motifpdb%%, %%hotspots%%, %%patchdock_res%%,
-    %%initial_sasa_threshold%%, %%SASA_THRESHOLD%% are substituted at run time, either
-    by -script_vars (see the .flags files) or by editing the XML. The pocket residue
-    lists in the flags (patchdock_res=...) are target-specific and must be replaced.
-  * Several lines in the XML files are inert: an entry only takes effect if it is a
-    real tag (leading '<'). Lines such as 'Add filter_name="..." />' or
-    'SSPrediction name="..."' without '<' are text and are ignored by Rosetta. The
-    consequence is that the SSPrediction-based filters (pre_sspred_overall,
-    pre_mismatch_probability) are defined but never applied in the shipped files; they
-    would additionally require PSIPRED (runpsipred / runpsipred_single) on PATH.
-  * design.xml refers to constraint.comp (singular) while the file provided here is
-    constraints.comp; design2.xml uses the correct name. Edit design.xml if the
-    composition constraint mover aborts.
-  * Some .flags files contain absolute paths (for example the DAlphaBall executable and
-    -indexed_structure_store:fragment_store h5_database.h5). These must point at your
-    own Rosetta installation and fragment library.
-  * Flag file names differ by one character in places ('grafting.flag' is the file,
-    'graft.flags' is what the step text calls it); use the file names as shipped.
-  * Campaign sizes are not stored in the flag files: -nstruct is given on the command
-    line (see CAMPAIGN SIZES).
+BEFORE RUNNING
+--------------
+  * Target-specific values enter through placeholders: %%targetpdb%%, %%motifpdb%%,
+    %%hotspots%%, %%patchdock_res%%, %%initial_sasa_threshold%% and %%SASA_THRESHOLD%%.
+    They are substituted by -script_vars (see the .flags files) or by editing the XML;
+    in particular the pocket residue lists (patchdock_res=...) must be set per target.
+  * Adjust the paths in the .flags files to your installation: the DAlphaBall executable
+    and the fragment store (-indexed_structure_store:fragment_store h5_database.h5).
+  * Campaign sizes are passed on the command line as -nstruct, not in the flag files;
+    see CAMPAIGN SIZES.

@@ -166,7 +166,7 @@
         <And name="sheetA" selectors="sheet,chainA" />
     </RESIDUE_SELECTORS>
     <MOVERS>
-        <AddCompositionConstraintMover name="addcomp1" filename="constraint.comp"/>
+        <AddCompositionConstraintMover name="addcomp1" filename="constraints.comp"/>
         <DeleteRegionMover name="delete_target_not_pocket" residue_selector="target_not_pocket" rechain="false" />
 
         <SwitchChainOrder name="chain1onlypre" chain_order="1" />
