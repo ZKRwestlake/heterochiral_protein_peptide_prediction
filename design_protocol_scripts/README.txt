@@ -118,7 +118,8 @@ Step 4  Scoffold_polyVal
     Convert the scaffolds to poly-valine, e.g. with mutate_polyXXX.py.
 
 Step 5  Patchdock
-    Dock the poly-valine scaffolds to the target:
+    Build the parameter file for each scaffold/target pair with PatchDock's
+    createParams.pl, then dock the poly-valine scaffolds to the target:
         patch_dock.Linux ${scaf}.params ${scaf}.out
 
 Step 6  Rifdock
